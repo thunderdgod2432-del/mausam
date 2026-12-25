@@ -43,11 +43,11 @@ try{
 const city=localStorage.getItem("mausamCity");
 if(!city)throw Error("City not found. Please go back.");
 
-const c=await fetch("http://localhost:3000/api/city?name="+encodeURIComponent(city));
+const c=await fetch("/api/city?name="+encodeURIComponent(city));
 const loc=await c.json();
 if(!c.ok||!loc.success)throw Error("City not found.");
 
-const r=await fetch("http://localhost:3000/api/weather?latitude="+loc.city.latitude+"&longitude="+loc.city.longitude);
+const r=await fetch("/api/weather?latitude="+loc.city.latitude+"&longitude="+loc.city.longitude);
 const d=await r.json();
 if(!r.ok||!d.success)throw Error("Weather unavailable.");
 
