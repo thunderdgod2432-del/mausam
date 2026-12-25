@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mausam - Interests</title>
+<style>
+body{font-family:Arial;background:#f2f5fa;padding:20px}
+.container{max-width:1200px;margin:auto}
+h1,.subtitle,.footer{text-align:center}
+.subtitle{color:#666;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;border:2px solid #ddd;border-radius:12px;padding:12px;cursor:pointer}
+.card:has(input:checked){border-color:#ff7a1a;background:#fff3e8}
+.card input{display:none}
+h3{font-size:14px;margin:8px 0 4px}
+.card p{font-size:12px;color:#666;margin:0}
+.icon{font-size:26px}
+.button{display:none;background:#ff7a1a;color:white;border:0;border-radius:25px;padding:14px 35px;cursor:pointer}
+.show{display:inline-block}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Personalize Your Weather Experience</h1>
+<p class="subtitle">Please select at least one interest</p>
+<div class="grid">
+<label class="card"><input type="checkbox" value="health"><div class="icon">❤️</div><h3>Health & Wellness</h3><p>Air quality, pollen & UV</p></label>
+<label class="card"><input type="checkbox" value="fitness"><div class="icon">🏃</div><h3>Outdoor Fitness</h3><p>Best time to run or cycle</p></label>
+<label class="card"><input type="checkbox" value="travel"><div class="icon">✈️</div><h3>Travel</h3><p>Forecast for your route</p></label>
+<label class="card"><input type="checkbox" value="farming"><div class="icon">🌱</div><h3>Agriculture</h3><p>Rainfall & soil moisture</p></label>
+<label class="card"><input type="checkbox" value="event"><div class="icon">🎉</div><h3>Event Planning</h3><p>Rain & wind for events</p></label>
+<label class="card"><input type="checkbox" value="student"><div class="icon">🎒</div><h3>Students</h3><p>Weather on way to school</p></label>
+<label class="card"><input type="checkbox" value="senior"><div class="icon">🧓</div><h3>Senior Citizens</h3><p>Heat, cold & air alerts</p></label>
+<label class="card"><input type="checkbox" value="sky"><div class="icon">📷</div><h3>Photography</h3><p>Pleasant weather</p></label>
+</div>
+<div class="footer">
+<p>You can change it later on</p>
+<button id="btn" class="button" onclick="proceed()">Proceed to Results →</button>
+</div>
+</div>
+<script>
+const boxes=document.querySelectorAll('.card input');
+const btn=document.getElementById('btn');
+boxes.forEach(b=>b.onchange=()=>btn.classList.toggle('show',[...boxes].some(x=>x.checked)));
+function proceed(){
+let selected=[...boxes].filter(b=>b.checked).map(b=>b.value);
+if(selected.length){
+localStorage.setItem('mausamCategories',JSON.stringify(selected));
+location.href='mausam-results.html';
+}
+}
+</script>
+</body>
+</html>

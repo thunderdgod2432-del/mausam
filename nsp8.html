@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mausam - Events</title>
+<style>
+body{font-family:Arial;background:#f0f4fa;max-width:700px;margin:auto;padding:15px}
+.hero{background:#e07a9b;color:white;padding:20px;border-radius:15px;text-align:center}
+.card{background:white;padding:15px;border-radius:12px;margin-top:15px}
+</style>
+</head>
+<body>
+
+<h1>🎉 Event Planning</h1>
+<p id="city">Checking location...</p>
+
+<div class="hero">
+<h2 id="status">Loading weather...</h2>
+<p id="advice">Please wait</p>
+</div>
+
+<div class="card">
+<h3>Weather Conditions</h3>
+<p>🌡️ Temperature: <b id="temp">--</b></p>
+<p>🌧️ Rain chance: <b id="rain">--</b></p>
+<p>💨 Wind: <b id="wind">--</b></p>
+<p>💧 Humidity: <b id="humidity">--</b></p>
+</div>
+
+<div class="card">
+<h3>Planning Tip</h3>
+<p id="tip">Loading...</p>
+</div>
+
+<script>
+async function load(){
+try{
+const city=localStorage.getItem("mausamCity");
+if(!city)throw Error("City not found. Please go back.");
+
+const c=await fetch("http://localhost:3000/api/city?name="+encodeURIComponent(city));
+const loc=await c.json();
+if(!c.ok||!loc.success)throw Error("City not found.");
+
+const r=await fetch("http://localhost:3000/api/weather?latitude="+loc.city.latitude+"&longitude="+loc.city.longitude);
+const d=await r.json();
+if(!r.ok||!d.success)throw Error("Weather unavailable.");
+
+const w=d.data.current,rain=d.data.daily.precipitation_probability_max[0];
+const temp=w.temperature_2m,wind=w.wind_speed_10m;
+
+document.getElementById("city").textContent="📍 "+loc.city.name+", "+loc.city.country;
+document.getElementById("temp").textContent=temp+"°C";
+document.getElementById("rain").textContent=rain+"%";
+document.getElementById("wind").textContent=wind+" km/h";
+document.getElementById("humidity").textContent=w.relative_humidity_2m+"%";
+
+let status="Good for an outdoor event 👍";
+let tip="Weather looks suitable. Keep a backup plan.";
+
+if(rain>=60||wind>=35){
+status="Outdoor event not recommended ⚠️";
+tip="Rain or strong winds may affect the event. Arrange indoor backup.";
+}else if(rain>=30||temp>=35||wind>=25){
+status="Plan with caution 🙂";
+tip="Consider shade, water and a covered backup area.";
+}
+
+document.getElementById("status").textContent=status;
+document.getElementById("advice").textContent="Based on current weather";
+document.getElementById("tip").textContent=tip;
+
+}catch(e){
+document.getElementById("status").textContent=e.message;
+document.getElementById("tip").textContent="Weather data unavailable.";
+}
+}
+load();
+</script>
+</body>
+</html>

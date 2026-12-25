@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mausam - Senior Citizens</title>
+<style>
+body{font-family:Arial;background:#f0f4fa;max-width:700px;margin:auto;padding:15px;font-size:17px}
+.hero{background:#4a90a4;color:white;padding:20px;border-radius:15px;text-align:center}
+.card{background:white;padding:15px;border-radius:12px;margin-top:15px}
+</style>
+</head>
+<body>
+
+<h1>🧓 Senior Citizens</h1>
+<p id="city">Checking location...</p>
+
+<div class="hero">
+<h2 id="status">Loading weather...</h2>
+<p id="advice">Please wait</p>
+</div>
+
+<div class="card">
+<h3>Weather Conditions</h3>
+<p>🌡️ Temperature: <b id="temp">--</b></p>
+<p>💧 Humidity: <b id="humidity">--</b></p>
+<p>💨 Wind: <b id="wind">--</b></p>
+<p>🌧️ Rain chance: <b id="rain">--</b></p>
+</div>
+
+<div class="card">
+<h3>Safety Tips</h3>
+<p id="tip">Loading...</p>
+</div>
+
+<script>
+async function load(){
+try{
+const city=localStorage.getItem("mausamCity");
+if(!city)throw Error("City not found. Please go back.");
+
+const c=await fetch("http://localhost:3000/api/city?name="+encodeURIComponent(city));
+const loc=await c.json();
+if(!c.ok||!loc.success)throw Error("City not found.");
+
+const r=await fetch("http://localhost:3000/api/weather?latitude="+loc.city.latitude+"&longitude="+loc.city.longitude);
+const d=await r.json();
+if(!r.ok||!d.success)throw Error("Weather unavailable.");
+
+const w=d.data.current,rain=d.data.daily.precipitation_probability_max[0];
+const temp=w.temperature_2m;
+
+document.getElementById("city").textContent="📍 "+loc.city.name+", "+loc.city.country;
+document.getElementById("temp").textContent=temp+"°C";
+document.getElementById("humidity").textContent=w.relative_humidity_2m+"%";
+document.getElementById("wind").textContent=w.wind_speed_10m+" km/h";
+document.getElementById("rain").textContent=rain+"%";
+
+let status="Weather looks comfortable 👍";
+let tip="Stay hydrated and check the weather before going outside.";
+
+if(temp>=35){
+status="High temperature alert 🔴";
+tip="Avoid prolonged outdoor activity during the hottest hours. Stay hydrated and use shade.";
+}else if(temp>=30){
+status="Warm weather ⚠️";
+tip="Prefer cooler hours for outdoor activities and drink water regularly.";
+}else if(rain>=60){
+status="Rain alert 🌧️";
+tip="Be careful on wet roads and carry an umbrella.";
+}
+
+document.getElementById("status").textContent=status;
+document.getElementById("advice").textContent="Based on current weather";
+document.getElementById("tip").textContent=tip;
+
+}catch(e){
+document.getElementById("status").textContent=e.message;
+document.getElementById("tip").textContent="Weather data unavailable.";
+}
+}
+load();
+</script>
+</body>
+</html>

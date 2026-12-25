@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mausam - Agriculture</title>
+<style>
+body{font-family:Arial;background:#f0f4fa;max-width:700px;margin:auto;padding:15px}
+.hero{background:#6a994e;color:white;padding:20px;border-radius:15px;text-align:center}
+.card{background:white;padding:15px;border-radius:12px;margin-top:15px}
+</style>
+</head>
+<body>
+
+<h1>🌱 Agriculture</h1>
+<p id="city">Checking location...</p>
+
+<div class="hero">
+<h2 id="status">Loading weather...</h2>
+<p id="advice">Please wait</p>
+</div>
+
+<div class="card">
+<h3>Farm Conditions</h3>
+<p>🌡️ Temperature: <b id="temp">--</b></p>
+<p>🌧️ Rain chance: <b id="rain">--</b></p>
+<p>💨 Wind: <b id="wind">--</b></p>
+<p>💧 Humidity: <b id="humidity">--</b></p>
+</div>
+
+<div class="card">
+<h3>Farming Tip</h3>
+<p id="tip">Loading...</p>
+</div>
+
+<script>
+async function load(){
+try{
+const city=localStorage.getItem("mausamCity");
+if(!city)throw Error("City not found. Please go back.");
+
+const c=await fetch("http://localhost:3000/api/city?name="+encodeURIComponent(city));
+const loc=await c.json();
+if(!c.ok||!loc.success)throw Error("City not found.");
+
+const r=await fetch("http://localhost:3000/api/weather?latitude="+loc.city.latitude+"&longitude="+loc.city.longitude);
+const d=await r.json();
+if(!r.ok||!d.success)throw Error("Weather unavailable.");
+
+const w=d.data.current,rain=d.data.daily.precipitation_probability_max[0];
+
+document.getElementById("city").textContent="📍 "+loc.city.name+", "+loc.city.country;
+document.getElementById("temp").textContent=w.temperature_2m+"°C";
+document.getElementById("rain").textContent=rain+"%";
+document.getElementById("wind").textContent=w.wind_speed_10m+" km/h";
+document.getElementById("humidity").textContent=w.relative_humidity_2m+"%";
+
+let status="Weather looks suitable 🌱";
+let tip="Check soil moisture before watering your crops.";
+
+if(rain>=60){
+status="Rain likely 🌧️";
+tip="Check rainfall forecasts before irrigation. Avoid unnecessary watering.";
+}else if(w.temperature_2m>=35){
+status="High temperature ☀️";
+tip="Monitor soil moisture and provide water according to crop needs.";
+}else if(w.wind_speed_10m>=30){
+status="Strong winds 💨";
+tip="Avoid spraying during strong winds.";
+}
+
+document.getElementById("status").textContent=status;
+document.getElementById("advice").textContent="Based on current weather";
+document.getElementById("tip").textContent=tip;
+
+}catch(e){
+document.getElementById("status").textContent=e.message;
+document.getElementById("tip").textContent="Weather data unavailable.";
+}
+}
+load();
+</script>
+</body>
+</html>

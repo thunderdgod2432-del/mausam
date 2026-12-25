@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mausam - Travel</title>
+<style>
+body{font-family:Arial;background:#f0f4fa;max-width:700px;margin:auto;padding:15px;color:#222}
+.hero,.card{padding:18px;border-radius:15px;margin-top:15px;background:white}
+.hero{background:#8daae6;color:white;text-align:center}
+.temp{font-size:45px;font-weight:bold}
+.tip{color:#8a4b00}
+</style>
+</head>
+<body>
+
+<h1>✈️ Travel Weather</h1>
+<p id="city">Checking location...</p>
+
+<div class="hero">
+<h1 id="temp">--</h1>
+<h2 id="condition">Loading weather...</h2>
+<p id="advice">Please wait</p>
+</div>
+
+<div class="card">
+<h3>Important Updates</h3>
+<p>🌧️ Rain: <b id="rain">--</b></p>
+<p>💧 Humidity: <b id="humidity">--</b></p>
+<p>💨 Wind: <b id="wind">--</b></p>
+<p>🌡️ Feels Like: <b id="feels">--</b></p>
+</div>
+
+<div class="card">
+<h3>Travel Tip</h3>
+<p class="tip" id="tip">Loading travel advice...</p>
+</div>
+
+<script>
+async function load(){
+try{
+const city=localStorage.getItem("mausamCity");
+if(!city)throw Error("City not found. Please go back.");
+
+const c=await fetch("http://localhost:3000/api/city?name="+encodeURIComponent(city));
+const loc=await c.json();
+if(!c.ok||!loc.success)throw Error("City not found.");
+
+const r=await fetch("http://localhost:3000/api/weather?latitude="+loc.city.latitude+"&longitude="+loc.city.longitude);
+const d=await r.json();
+if(!r.ok||!d.success)throw Error("Weather unavailable.");
+
+const w=d.data.current,day=d.data.daily;
+const rain=day.precipitation_probability_max[0];
+
+document.getElementById("city").textContent="📍 "+loc.city.name+", "+loc.city.country;
+document.getElementById("temp").textContent=w.temperature_2m+"°C";
+document.getElementById("condition").textContent="Current Weather";
+document.getElementById("advice").textContent="Travel conditions based on current weather";
+document.getElementById("rain").textContent=rain+"%";
+document.getElementById("humidity").textContent=w.relative_humidity_2m+"%";
+document.getElementById("wind").textContent=w.wind_speed_10m+" km/h";
+document.getElementById("feels").textContent=w.apparent_temperature+"°C";
+
+document.getElementById("tip").textContent=
+rain>50?"Rain is likely. Carry an umbrella.":
+w.wind_speed_10m>30?"Strong winds expected. Travel carefully.":
+"Weather looks suitable for travel. Check your route before leaving.";
+
+}catch(e){
+document.getElementById("condition").textContent=e.message;
+document.getElementById("tip").textContent="Weather data could not be loaded.";
+}
+}
+load();
+</script>
+</body>
+</html>

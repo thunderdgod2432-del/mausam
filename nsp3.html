@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Health & Wellness</title>
+<style>
+body{font-family:Arial;background:#f0f4fa;max-width:700px;margin:auto;padding:15px}
+.hero,.card{background:white;padding:18px;border-radius:12px;margin-top:15px}
+.hero{background:#ff9a8b;color:white;text-align:center}
+table{width:100%;text-align:center}
+td,th{padding:12px}
+</style>
+</head>
+<body>
+
+<h1>❤️ Health & Wellness</h1>
+<p id="city">Loading location...</p>
+
+<div class="hero">
+<h2 id="heading">Checking air quality...</h2>
+<p id="aqi">--</p>
+</div>
+
+<div class="card">
+<h3>Health Indicators</h3>
+<table>
+<tr><th>Indicator</th><th>Level</th></tr>
+<tr><td>Air Quality</td><td id="air">--</td></tr>
+<tr><td>Pollen</td><td id="pollen">--</td></tr>
+<tr><td>UV Index</td><td id="uv">--</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Wellness Tip</h3>
+<p id="tip">Loading...</p>
+</div>
+
+<script>
+async function loadData(){
+try{
+let name=localStorage.getItem("mausamCity");
+if(!name) throw Error("City not selected");
+
+let c=await fetch("http://localhost:3000/api/city?name="+encodeURIComponent(name));
+let city=await c.json();
+if(!c.ok||!city.success) throw Error("City not found");
+
+let {latitude:lat,longitude:lon}=city.city;
+document.getElementById("city").textContent="📍 "+city.city.name+", "+city.city.country;
+
+let [a,w]=await Promise.all([
+fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,grass_pollen,birch_pollen,ragweed_pollen,alder_pollen,olive_pollen,mugwort_pollen&timezone=auto`),
+fetch(`http://localhost:3000/api/weather?latitude=${lat}&longitude=${lon}`)
+]);
+
+if(!a.ok||!w.ok) throw Error("Data unavailable");
+
+let air=(await a.json()).current;
+let weather=(await w.json()).data.current;
+let q=air.us_aqi, u=weather.uv_index;
+
+let level=q<=50?"Good":q<=100?"Moderate":q<=150?"Sensitive groups":q<=200?"Unhealthy":q<=300?"Very unhealthy":"Hazardous";
+
+document.getElementById("heading").textContent="Air Quality: "+level;
+document.getElementById("aqi").textContent="US AQI: "+(q??"Unavailable");
+document.getElementById("air").textContent=q??"Unavailable";
+
+let pollen=[air.grass_pollen,air.birch_pollen,air.ragweed_pollen,air.alder_pollen,air.olive_pollen,air.mugwort_pollen].filter(x=>x!=null);
+document.getElementById("pollen").textContent=pollen.length?Math.max(...pollen).toFixed(1)+" grains/m³":"Unavailable";
+
+document.getElementById("uv").textContent=u??"Unavailable";
+
+let tip=[];
+if(q!=null) tip.push(q>100?"Reduce prolonged outdoor activity if possible.":"Air quality is suitable for most outdoor activities.");
+if(u!=null) tip.push(u>=6?"Use sunscreen and seek shade.":"UV levels are relatively low.");
+document.getElementById("tip").textContent=tip.join(" ")||"Advice unavailable.";
+
+}catch(e){
+document.getElementById("city").textContent=e.message;
+document.getElementById("heading").textContent="Data unavailable";
+document.getElementById("tip").textContent="Please try again later.";
+}
+}
+loadData();
+</script>
+
+</body>
+</html>

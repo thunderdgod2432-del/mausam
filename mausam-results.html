@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mausam - Results</title>
+<style>
+body{font-family:Arial;background:#f0f4fa;margin:0;padding:20px}
+.container{max-width:1000px;margin:auto}
+h1{text-align:center;color:#25334a}
+.subtitle{text-align:center;color:#666}
+.result-card{background:white;padding:15px;border-radius:15px;margin:20px 0;box-shadow:0 2px 8px #ddd}
+iframe{width:100%;height:550px;border:0;border-radius:10px}
+.back{display:inline-block;background:#ff7a1a;color:white;padding:12px 22px;border-radius:25px;text-decoration:none;margin:15px 0}
+.empty{text-align:center;padding:30px;background:white;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🌦️ Your Personalized Weather Results</h1>
+<p class="subtitle">Information based on your selected interests.</p>
+
+<div id="results"></div>
+
+<div style="text-align:center">
+<a href="nsp2.html" class="back">← Change Interests</a>
+</div>
+
+</div>
+<script>
+const pages={
+health:["❤️ Health & Wellness","nsp3.html"],
+travel:["✈️ Travel","nsp4.html"],
+fitness:["🏃 Outdoor Fitness","nsp5.html"],
+student:["🎒 Students","nsp6.html"],
+sky:["📷 Photography","nsp7.html"],
+event:["🎉 Event Planning","nsp8.html"],
+senior:["🧓 Senior Citizens","nsp9.html"],
+farming:["🌱 Agriculture","nsp10.html"]
+};
+
+const selected=JSON.parse(localStorage.getItem("mausamCategories")||"[]");
+const results=document.getElementById("results");
+
+if(!selected.length){
+results.innerHTML='<div class="empty"><h2>No categories selected!</h2><a href="nsp2.html">Go Back</a></div>';
+}else{
+selected.forEach(category=>{
+if(!pages[category])return;
+const card=document.createElement("div");
+card.className="result-card";
+card.innerHTML=`<h2>${pages[category][0]}</h2><iframe src="${pages[category][1]}" title="${pages[category][0]}" loading="lazy"></iframe>`;
+results.appendChild(card);
+});
+}
+</script>
+</body>
+</html>
