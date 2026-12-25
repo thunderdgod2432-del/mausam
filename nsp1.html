@@ -16,11 +16,13 @@ input{width:100%;box-sizing:border-box;padding:15px;border:1px solid #ddd;border
 input:focus{border-color:#1D5FE0}
 .button{display:block;width:100%;box-sizing:border-box;padding:16px;border:0;border-radius:12px;background:#1D5FE0;color:white;font-size:16px;cursor:pointer}
 .button:hover{background:#174DB8}
+.button:disabled{opacity:.6}
 #error{color:red;font-size:13px;margin-top:10px}
 #cityForm{display:none}
 </style>
 </head>
 <body>
+
 <div class="welcome">
 <div class="orb">
 <svg viewBox="0 0 100 100">
@@ -55,39 +57,61 @@ cityForm.style.display="block";
 error.textContent=message;
 }
 
-gpsBtn.addEventListener("click",()=>{
-error.textContent="Detecting your location...";
-gpsBtn.disabled=true;
-
-if(!navigator.geolocation){
-showCityForm("Location is not supported. Please enter your city.");
-return;
-}
-
-navigator.geolocation.getCurrentPosition(position=>{
-localStorage.setItem("mausamLocationMode","gps");
-localStorage.setItem("mausamLatitude",position.coords.latitude);
-localStorage.setItem("mausamLongitude",position.coords.longitude);
-localStorage.removeItem("mausamCity");
-localStorage.removeItem("mausamCategories");
-window.location.href="nsp2.html";
-},()=>{
-showCityForm("Location permission denied or unavailable. Please enter your city.");
-},{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
-});
-
-cityForm.addEventListener("submit",e=>{
-e.preventDefault();
-const city=document.getElementById("city").value.trim();
-if(!city)return;
-
-localStorage.setItem("mausamLocationMode","city");
+function saveCity(city,mode){
+localStorage.setItem("mausamLocationMode",mode);
 localStorage.setItem("mausamCity",city);
 localStorage.removeItem("mausamLatitude");
 localStorage.removeItem("mausamLongitude");
 localStorage.removeItem("mausamCategories");
 window.location.href="nsp2.html";
+}
+
+gpsBtn.addEventListener("click",()=>{
+error.textContent="Detecting your location...";
+gpsBtn.disabled=true;
+
+if(!navigator.geolocation){
+showCityForm("Location not supported. Please enter your city.");
+return;
+}
+
+navigator.geolocation.getCurrentPosition(async position=>{
+try{
+const lat=position.coords.latitude;
+const lon=position.coords.longitude;
+
+const response=await fetch(
+`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`
+);
+
+if(!response.ok)throw Error("Location detection failed.");
+
+const data=await response.json();
+const city=data.city||data.locality;
+
+if(!city)throw Error("City could not be detected.");
+
+saveCity(city,"gps");
+
+}catch(e){
+showCityForm("City detection failed. Please enter your city.");
+}
+
+},()=>{
+showCityForm("Location permission denied. Please enter your city.");
+},{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
+});
+
+cityForm.addEventListener("submit",e=>{
+e.preventDefault();
+
+const city=document.getElementById("city").value.trim();
+
+if(city){
+saveCity(city,"city");
+}
 });
 </script>
+
 </body>
 </html>
