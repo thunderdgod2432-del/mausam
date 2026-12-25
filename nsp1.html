@@ -12,10 +12,8 @@ body{font-family:sans-serif;margin:0;min-height:100vh;display:flex;align-items:c
 .orb svg{width:78px;height:78px}
 h1{font-size:30px;margin:0 0 8px}
 p{color:#555;line-height:1.6;margin:0 0 25px}
-input{width:100%;box-sizing:border-box;padding:15px;border:1px solid #ddd;border-radius:12px;font-size:15px;margin-bottom:14px;outline:none}
-input:focus{border-color:#1D5FE0}
+input{width:100%;box-sizing:border-box;padding:15px;border:1px solid #ddd;border-radius:12px;font-size:15px;margin-bottom:14px}
 .button{display:block;width:100%;box-sizing:border-box;padding:16px;border:0;border-radius:12px;background:#1D5FE0;color:white;font-size:16px;cursor:pointer}
-.button:hover{background:#174DB8}
 .button:disabled{opacity:.6}
 #error{color:red;font-size:13px;margin-top:10px}
 #cityForm{display:none;margin-top:15px}
@@ -53,28 +51,29 @@ const cityForm=document.getElementById("cityForm");
 const error=document.getElementById("error");
 
 function showCityForm(message){
-gpsBtn.style.display="none";
+gpsBtn.style.display="block";
 gpsBtn.disabled=false;
 error.textContent=message;
 cityForm.style.display="block";
 }
 
 function saveCity(city,mode){
-localStorage.setItem("mausamLocationMode",mode);
 localStorage.setItem("mausamCity",city);
+localStorage.setItem("mausamLocationMode",mode);
 localStorage.removeItem("mausamLatitude");
 localStorage.removeItem("mausamLongitude");
 localStorage.removeItem("mausamCategories");
 window.location.href="nsp2.html";
 }
 
-gpsBtn.addEventListener("click",()=>{
+gpsBtn.onclick=()=>{
 error.textContent="Detecting your location...";
 gpsBtn.disabled=true;
+cityForm.style.display="none";
 localStorage.removeItem("mausamCity");
 
 if(!navigator.geolocation){
-showCityForm("Location is not supported.");
+showCityForm("Location is not supported. Enter your city instead.");
 return;
 }
 
@@ -86,40 +85,30 @@ const lon=position.coords.longitude;
 const url=`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`;
 
 const response=await fetch(url);
-
-if(!response.ok)throw Error("Location service unavailable.");
+if(!response.ok)throw Error("City service unavailable.");
 
 const data=await response.json();
-
-const city=data.city||
-data.locality||
-data.localityInfo?.administrative?.find(x=>
-/city|town|municipality/i.test(x.description||"")
-)?.name;
+const city=data.city||data.locality;
 
 if(!city)throw Error("City not found.");
 
 saveCity(city,"gps");
 
 }catch(e){
-console.error("GPS city error:",e);
-showCityForm("Unable to detect your city. Please enter it manually.");
+console.error(e);
+showCityForm("City not detected. Please enter your city.");
 }
 
-},error=>{
-console.error("GPS error:",error);
-showCityForm("Location permission denied or unavailable. Please enter your city.");
-},{enableHighAccuracy:false,timeout:15000,maximumAge:300000});
-});
+},()=>{
+showCityForm("Location not detected. Please enter your city.");
+},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+};
 
-cityForm.addEventListener("submit",e=>{
+cityForm.onsubmit=e=>{
 e.preventDefault();
 const city=document.getElementById("city").value.trim();
-
-if(city){
-saveCity(city,"city");
-}
-});
+if(city)saveCity(city,"city");
+};
 </script>
 </body>
 </html>
