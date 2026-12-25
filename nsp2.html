@@ -9,6 +9,7 @@
 body{font-family:Arial;background:#f2f5fa;padding:20px}
 .container{max-width:1200px;margin:auto}
 h1,.subtitle,.footer{text-align:center}
+.location{text-align:right;color:#555;font-size:14px;margin-bottom:15px}
 .subtitle{color:#666;font-size:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:white;border:2px solid #ddd;border-radius:12px;padding:12px;cursor:pointer}
@@ -23,8 +24,12 @@ h3{font-size:14px;margin:8px 0 4px}
 </head>
 <body>
 <div class="container">
+
+<div class="location" id="location">📍 Detecting city...</div>
+
 <h1>Personalize Your Weather Experience</h1>
 <p class="subtitle">Please select at least one interest</p>
+
 <div class="grid">
 <label class="card"><input type="checkbox" value="health"><div class="icon">❤️</div><h3>Health & Wellness</h3><p>Air quality, pollen & UV</p></label>
 <label class="card"><input type="checkbox" value="fitness"><div class="icon">🏃</div><h3>Outdoor Fitness</h3><p>Best time to run or cycle</p></label>
@@ -35,15 +40,24 @@ h3{font-size:14px;margin:8px 0 4px}
 <label class="card"><input type="checkbox" value="senior"><div class="icon">🧓</div><h3>Senior Citizens</h3><p>Heat, cold & air alerts</p></label>
 <label class="card"><input type="checkbox" value="sky"><div class="icon">📷</div><h3>Photography</h3><p>Pleasant weather</p></label>
 </div>
+
 <div class="footer">
 <p>You can change it later on</p>
 <button id="btn" class="button" onclick="proceed()">Proceed to Results →</button>
 </div>
 </div>
+
 <script>
+const locationText=document.getElementById("location");
+const city=localStorage.getItem("mausamCity");
+
+locationText.textContent=city?"📍 "+city:"📍 City not found";
+
 const boxes=document.querySelectorAll('.card input');
 const btn=document.getElementById('btn');
+
 boxes.forEach(b=>b.onchange=()=>btn.classList.toggle('show',[...boxes].some(x=>x.checked)));
+
 function proceed(){
 let selected=[...boxes].filter(b=>b.checked).map(b=>b.value);
 if(selected.length){
