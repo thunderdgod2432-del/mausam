@@ -42,7 +42,7 @@ try{
 let name=localStorage.getItem("mausamCity");
 if(!name) throw Error("City not selected");
 
-let c=await fetch("http://localhost:3000/api/city?name="+encodeURIComponent(name));
+let c=await fetch("/api/city?name="+encodeURIComponent(name));
 let city=await c.json();
 if(!c.ok||!city.success) throw Error("City not found");
 
@@ -51,7 +51,7 @@ document.getElementById("city").textContent="📍 "+city.city.name+", "+city.cit
 
 let [a,w]=await Promise.all([
 fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,grass_pollen,birch_pollen,ragweed_pollen,alder_pollen,olive_pollen,mugwort_pollen&timezone=auto`),
-fetch(`http://localhost:3000/api/weather?latitude=${lat}&longitude=${lon}`)
+fetch(`/api/weather?latitude=${lat}&longitude=${lon}`)
 ]);
 
 if(!a.ok||!w.ok) throw Error("Data unavailable");
